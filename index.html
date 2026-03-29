@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Trufas da Day - Cardápio</title>
+  <style>
+    :root {
+      --marrom-cafe: #8b5e3c;
+      --bege-card: #d2b48c;
+      --fundo-creme: #ffffff;
+      --verde-finalizar: #00c853;
+      --texto-escuro: #4e342e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      padding-bottom: 180px; 
+      color: var(--texto-escuro);
+    }
+
+    header {
+      background-color: var(--marrom-cafe);
+      color: white;
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-family: 'Georgia', serif;
+    }
+
+    header p {
+      margin: 5px 0 0;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.8;
+    }
+
+    .barra-movimento {
+      background-color: #080808;
+      color: #ffffff;
+      white-space: nowrap;
+      padding: 6px 0;
+      font-size: 10px;
+      font-weight: bold;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .marquee-content {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 30s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-100%, 0); }
+    }
+
+    .container {
+      padding: 15px;
+      max-width: 450px;
+      margin: auto;
+    }
+
+    .card-produto {
+      display: flex;
+      align-items: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .foto-trufa {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid white;
+      background-color: #eee;
+      background-size: cover;
+      z-index: 2;
+      box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+
+    .info-card {
+      background-color: var(--bege-card);
+      border-radius: 10px;
+      padding: 10px 15px 10px 50px;
+      margin-left: -45px;
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 80px;
+    }
+
+    .detalhes h3 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--marrom-cafe);
+      font-weight: 800;
+    }
+
+    .ingredientes {
+      font-size: 10px;
+      color: #5d4037;
+      font-style: italic;
+    }
+
+    .preco-un {
+      font-size: 10px;
+      font-weight: bold;
+      margin-top: 5px;
+      display: block;
+    }
+
+    .estoque-label {
+      font-size: 9px;
+      color: #795548;
+      display: block;
+      font-weight: bold;
+    }
+
+    .controles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-qtd {
+      background: var(--marrom-cafe);
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-qtd:disabled {
+      background: #ccc;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* RODAPÉ */
+    .rodape-fixo {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #ffffff;
+      z-index: 100;
+      border-top: 1px solid #eee;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.08);
+      padding: 15px 0 10px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .barra-finalizar {
+      background: var(--marrom-cafe);
+      width: 90%;
+      max-width: 400px;
+      border-radius: 50px;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      margin-bottom: 15px;
+    }
+
+    .btn-verde-final {
+      background: var(--verde-finalizar);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 11px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .area-oferta {
+      width: 90%;
+      text-align: center;
+    }
+
+    .barra-bg {
+      background: #e0d0b8;
+      height: 8px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 5px auto;
+      width: 100%;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .barra-fill {
+      background: var(--marrom-cafe);
+      width: 0%;
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    /* Modal Styles */
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1001;
+      align-items: flex-end;
+    }
+
+    .modal-body {
+      background: white;
+      padding: 20px;
+      width: 100%;
+      border-radius: 25px 25px 0 0;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .resumo-pedido {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      border: 1px dashed var(--bege-card);
+    }
+
+    .linha-resumo {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+
+    #pergunta-troco, #valor-troco { display: none; }
+    
+    #loading-screen {
+      text-align: center;
+      padding: 50px;
+      font-weight: bold;
+      color: var(--marrom-cafe);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Trufas da day</h1>
+    <p>Menu Sabores</p>
+  </header>
+
+  <div class="barra-movimento">
+    <div class="marquee-content">
+      🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES • FAÇA SEU PEDIDO • 🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES
+    </div>
+  </div>
+
+  <div id="loading-screen">Carregando Sabores...</div>
+  <div class="container" id="lista-produtos"></div>
+
+  <div class="rodape-fixo">
+    
+    <div class="barra-finalizar">
+      <div style="text-align: center; flex: 1;">
+        <span id="label-itens" style="font-size: 10px; display: block; opacity: 0.9;">0 UNIDADES</span>
+        <b id="label-total" style="font-size: 15px;">TOTAL: 0,00</b>
+      </div>
+      <button class="btn-verde-final" onclick="abrirModal()">Finalizar</button>
+    </div>
+
+    <div class="area-oferta">
+      <div id="msg-oferta" style="font-size: 10px; font-weight: bold; color: var(--marrom-cafe);">Adicione 3 e tenha desconto! 🍬</div>
+      <div class="barra-bg">
+        <div class="barra-fill" id="progresso-oferta"></div>
+      </div>
+      <div style="font-size: 9px; opacity: 0.7;">OFERTA: Leve 8 e ganhe entrega grátis 🎁</div>
+    </div>
+
+  </div>
+
+  <div id="modal" onclick="if(event.target == this) fecharModal()">
+    <div class="modal-body">
+      <div style="width: 40px; height: 4px; background: #ccc; border-radius: 10px; margin: 0 auto 15px;"></div>
+      <h3 style="color:var(--marrom-cafe); margin-top:0; font-size: 18px;">Resumo do Pedido</h3>
+      
+      <div id="alerta-frete" style="margin-bottom: 15px;"></div>
+
+      <div id="lista-resumo" class="resumo-pedido"></div>
+      
+      <input type="text" id="nome" placeholder="Seu Nome">
+      <input type="text" id="end" placeholder="Endereço de Entrega">
+      <select id="pgto" onchange="verificarPgto(this.value)">
+        <option value="">Forma de Pagamento</option>
+        <option value="Pix">Pix</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+      <div id="pergunta-troco">
+        <select id="quer-troco" onchange="verificarValorTroco(this.value)">
+          <option value="">Precisa de troco?</option>
+          <option value="Não">Não</option>
+          <option value="Sim">Sim</option>
+        </select>
+      </div>
+      <div id="valor-troco">
+        <input type="text" id="troco" placeholder="Troco para quanto?">
+      </div>
+      <button id="btn-final-zap" class="btn-verde-final" style="width:100%; padding:16px; font-size: 14px;" onclick="enviarZap()">ENVIAR PEDIDO NO WHATSAPP</button>
+      <button onclick="fecharModal()" style="width:100%; background:none; border:none; color:#999; padding:15px; font-size: 13px;">Voltar ao cardápio</button>
+    </div>
+  </div>
+
+  <script>
+    // URL DA SUA API DO GOOGLE SHEETS
+    const API_URL = "https://script.google.com/macros/s/AKfycbxZC9qlWLxhouDT_2PPsaBKCPbyC5mi3iQOOzAJX_HgOjfWl8_oslF8rblonQq8O0dg-A/exec";
+
+    let produtos = [];
+    let carrinho = {};
+    let totalQtd = 0;
+    let valorProdutos = 0;
+    const TAXA_ENTREGA = 2.00;
+
+    // BUSCA OS DADOS NA PLANILHA
+    function carregarDados() {
+      const script = document.createElement('script');
+      script.src = `${API_URL}?callback=processarDados&t=${new Date().getTime()}`;
+      document.body.appendChild(script);
+    }
+
+    function processarDados(dados) {
+      produtos = dados;
+      document.getElementById('loading-screen').style.display = 'none';
+      render();
+    }
+
+    function render() {
+      const lista = document.getElementById('lista-produtos');
+      lista.innerHTML = "";
+      produtos.forEach(p => {
+        const imgUrl = p.foto || 'https://via.placeholder.com/150/eee/999?text=Trufa';
+        const qtdNoCarrinho = carrinho[p.id] || 0;
+        const estoqueDisponivel = parseInt(p.estoque) || 0;
+        const desabilitarMais = (estoqueDisponivel <= 0 || qtdNoCarrinho >= estoqueDisponivel) ? "disabled" : "";
+
+        lista.innerHTML += `
+                <div class="card-produto">
+                    <div class="foto-trufa" style="background-image: url('${imgUrl}')"></div>
+                    <div class="info-card">
+                        <div class="detalhes">
+                            <h3>${p.nome}</h3>
+                            <span class="ingredientes">${p.ingredientes}</span>
+                            <span class="preco-un">R$ 3,50 UN</span>
+                            <span class="estoque-label">Disponível: ${estoqueDisponivel}</span>
+                        </div>
+                        <div class="controles">
+                            <button class="btn-qtd" onclick="mudar(${p.id}, -1)">-</button>
+                            <span id="qtd-${p.id}" style="font-weight:bold; color:white; min-width:15px; text-align:center">${qtdNoCarrinho}</span>
+                            <button class="btn-qtd" id="btn-mais-${p.id}" onclick="mudar(${p.id}, 1)" ${desabilitarMais}>+</button>
+                        </div>
+                    </div>
+                </div>`;
+      });
+    }
+
+    function mudar(id, val) {
+      const p = produtos.find(item => item.id == id);
+      const atual = carrinho[id] || 0;
+      const estoqueDisponivel = parseInt(p.estoque) || 0;
+
+      if (val > 0 && atual >= estoqueDisponivel) return;
+
+      carrinho[id] = atual + val;
+      if (carrinho[id] < 0) carrinho[id] = 0;
+      
+      document.getElementById(`qtd-${id}`).innerText = carrinho[id];
+      document.getElementById(`btn-mais-${id}`).disabled = (carrinho[id] >= estoqueDisponivel);
+      atualizar();
+    }
+
+    function atualizar() {
+      totalQtd = 0;
+      produtos.forEach(p => totalQtd += (carrinho[p.id] || 0));
+      
+      if (totalQtd >= 4) valorProdutos = totalQtd * 2.50;
+      else if (totalQtd === 3) valorProdutos = 9.00;
+      else valorProdutos = totalQtd * 3.50;
+      
+      const msg = document.getElementById('msg-oferta');
+      const barra = document.getElementById('progresso-oferta');
+      let prog = 0;
+      if (totalQtd < 3) {
+        msg.innerText = `Faltam ${3 - totalQtd} para o desconto de 3 por R$ 9,00!`;
+        prog = (totalQtd / 3) * 100;
+      } else if (totalQtd === 3) {
+        msg.innerText = "OFERTA ATIVADA! Leve +1 por apenas R$ 1,00 😱";
+        prog = 75;
+      } else {
+        msg.innerText = "OFERTA MÁXIMA ATIVADA: R$ 2,50 a unidade! 🎉";
+        prog = 100;
+      }
+      barra.style.width = prog + "%";
+      
+      document.getElementById('label-itens').innerText = `${totalQtd} UNIDADES`;
+      document.getElementById('label-total').innerText = `TOTAL: ${valorProdutos.toFixed(2).replace('.',',')}`;
+    }
+
+    function abrirModal() {
+      if (totalQtd === 0) return alert("Selecione suas trufas!");
+      
+      const resumo = document.getElementById('lista-resumo');
+      const areaFrete = document.getElementById('alerta-frete');
+      resumo.innerHTML = "";
+      areaFrete.innerHTML = "";
+
+      let entrega = totalQtd >= 8 ? 0 : TAXA_ENTREGA;
+      let pUnit = valorProdutos / totalQtd;
+
+      if (totalQtd < 8) {
+        let falta = 8 - totalQtd;
+        let progFrete = (totalQtd / 8) * 100;
+        areaFrete.innerHTML = `
+          <div style="font-size: 11px; font-weight: bold; color: #d32f2f; text-align: center; margin-bottom: 5px;">
+            adicione + ${falta} trufas para ganhar ENTREGA GRÁTIS! 🚚
+          </div>
+          <div class="barra-bg"><div class="barra-fill" style="width: ${progFrete}%; background: #00c853;"></div></div>
+        `;
+      } else {
+        areaFrete.innerHTML = `
+          <div style="font-size: 12px; font-weight: bold; color: #00c853; text-align: center; background: #e8f5e9; padding: 8px; border-radius: 8px;">
+            PARABÉNS! Você ganhou ENTREGA GRÁTIS 🚚💨
+          </div>
+        `;
+      }
+
+      produtos.forEach(p => {
+        if (carrinho[p.id] > 0) {
+          resumo.innerHTML += `<div class="linha-resumo"><span>${carrinho[p.id]}x ${p.nome}</span><span>R$ ${(carrinho[p.id]*pUnit).toFixed(2).replace('.',',')}</span></div>`;
+        }
+      });
+
+      resumo.innerHTML += `<hr style="border:0; border-top:1px solid #ddd; margin:10px 0;">`;
+      resumo.innerHTML += `<div class="linha-resumo"><span>Subtotal:</span><span>R$ ${valorProdutos.toFixed(2).replace('.',',')}</span></div>`;
+      resumo.innerHTML += `<div class="linha-resumo"><span>Entrega:</span><span>${entrega === 0 ? 'GRÁTIS' : 'R$ 2,00'}</span></div>`;
+      resumo.innerHTML += `<div class="linha-resumo" style="font-size: 18px; font-weight: bold; margin-top: 10px; color: var(--marrom-cafe)"><span>TOTAL:</span><span>R$ ${(valorProdutos+entrega).toFixed(2).replace('.',',')}</span></div>`;
+      
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function verificarPgto(v) { document.getElementById('pergunta-troco').style.display = (v === "Dinheiro") ? "block" : "none"; }
+    function verificarValorTroco(o) { document.getElementById('valor-troco').style.display = (o === "Sim") ? "block" : "none"; }
+    function fecharModal() { document.getElementById('modal').style.display = 'none'; }
+
+    async function enviarZap() {
+      const nome = document.getElementById('nome').value;
+      const end = document.getElementById('end').value;
+      const pgto = document.getElementById('pgto').value;
+      
+      if (!nome || !end || !pgto) return alert("Preencha os dados!");
+
+      const btn = document.getElementById('btn-final-zap');
+      btn.innerText = "PROCESSANDO ESTOQUE...";
+      btn.disabled = true;
+
+      // PREPARA A BAIXA NO ESTOQUE
+      let itensPedido = [];
+      produtos.forEach(p => {
+        if (carrinho[p.id] > 0) itensPedido.push({ id: p.id, qtd: carrinho[p.id] });
+      });
+
+      try {
+        // ENVIAR BAIXA PARA A PLANILHA
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(itensPedido)
+        });
+
+        // MONTA A MENSAGEM DO WHATSAPP
+        let entrega = totalQtd >= 8 ? 0 : TAXA_ENTREGA;
+        let txt = `*Novo Pedido - Trufas* 🍬\n\n👤 *Cliente:* ${nome}\n📍 *Endereço:* ${end}\n💳 *Pagamento:* ${pgto}`;
+        
+        if (pgto === "Dinheiro") {
+          const querTroco = document.getElementById('quer-troco').value;
+          const valorTroco = document.getElementById('troco').value;
+          txt += (querTroco === "Sim" && valorTroco) ? ` (Troco para ${valorTroco})` : ` (Sem troco)`;
+        }
+        
+        txt += `\n\n*Pedido (SABORES):*\n`;
+        produtos.forEach(p => { if (carrinho[p.id] > 0) txt += `• ${carrinho[p.id]}x ${p.nome}\n`; });
+        txt += `\n🚚 *Entrega:* ${entrega === 0 ? 'GRÁTIS' : 'R$ 2,00'}`;
+        txt += `\n*Total Final: R$ ${(valorProdutos+entrega).toFixed(2).replace('.',',')}*`;
+        
+        window.open(`https://wa.me/5584999927420?text=${encodeURIComponent(txt)}`);
+        
+        // RESET FINAL
+        setTimeout(() => {
+          carrinho = {};
+          fecharModal();
+          carregarDados(); // Recarrega o estoque novo
+          atualizar();
+          btn.innerText = "ENVIAR PEDIDO NO WHATSAPP";
+          btn.disabled = false;
+        }, 2000);
+
+      } catch (e) {
+        alert("Erro ao conectar com estoque. Tente novamente.");
+        btn.disabled = false;
+      }
+    }
+
+    // INICIA O CARREGAMENTO
+    carregarDados();
+  </script>
+</body>
+
+</html>
