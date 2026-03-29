@@ -7,8 +7,8 @@
   <title>Trufas da Day - Cardápio</title>
   <style>
     :root {
-      --marrom-cafe: #8b5e3c;
-      --bege-card: #d2b48c;
+      --marrom-cafe: #9877af;
+      --bege-card: #fff8f3;
       --fundo-creme: #ffffff;
       --verde-finalizar: #00c853;
       --texto-escuro: #4e342e;
@@ -57,23 +57,36 @@
       font-weight: bold;
       overflow: hidden;
       border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      display: flex;
     }
 
     .marquee-content {
       display: inline-block;
-      padding-left: 100%;
-      animation: marquee 30s linear infinite;
+      animation: marquee 15s linear infinite;
     }
 
     @keyframes marquee {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(-100%, 0); }
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
 
     .container {
       padding: 15px;
       max-width: 450px;
       margin: auto;
+    }
+
+    .banner-promocional {
+      width: 100%;
+      margin-bottom: 20px;
+      border-radius: 0px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .banner-promocional img {
+      width: 100%;
+      display: block;
+      height: auto;
     }
 
     .card-produto {
@@ -130,7 +143,7 @@
 
     .estoque-label {
       font-size: 9px;
-      color: #795548;
+      color: #7e5e94;
       display: block;
       font-weight: bold;
     }
@@ -139,6 +152,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .qtd-numero {
+      font-weight: bold;
+      color: #9877af !important;
+      min-width: 15px;
+      text-align: center;
     }
 
     .btn-qtd {
@@ -158,7 +178,6 @@
       cursor: not-allowed;
     }
 
-    /* RODAPÉ */
     .rodape-fixo {
       position: fixed;
       bottom: 0;
@@ -221,7 +240,6 @@
       transition: width 0.4s ease;
     }
 
-    /* Modal Styles */
     #modal {
       display: none;
       position: fixed;
@@ -262,6 +280,7 @@
       border: 1px solid #ddd;
     }
 
+    #insta { display: none; }
     #pergunta-troco, #valor-troco { display: none; }
     
     #loading-screen {
@@ -282,12 +301,19 @@
 
   <div class="barra-movimento">
     <div class="marquee-content">
-      🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES • FAÇA SEU PEDIDO • 🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES
+      🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES • FAÇA SEU PEDIDO • 🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES • 🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES • FAÇA SEU PEDIDO • 🚚 ENTREGA GRÁTIS A PARTIR DE 8 UNIDADES •&nbsp;
     </div>
   </div>
 
   <div id="loading-screen">Carregando Sabores...</div>
-  <div class="container" id="lista-produtos"></div>
+
+  <div class="container">
+    <div class="banner-promocional">
+      <img src="https://king-assets.yampi.me/dooki/69c990b5b8c30/69c990b5b8c31.png" alt="Banner">
+    </div>
+
+    <div id="lista-produtos"></div>
+  </div>
 
   <div class="rodape-fixo">
     
@@ -318,13 +344,15 @@
 
       <div id="lista-resumo" class="resumo-pedido"></div>
       
-      <input type="text" id="nome" placeholder="Seu Nome">
-      <input type="text" id="end" placeholder="Endereço de Entrega">
-      <select id="pgto" onchange="verificarPgto(this.value)">
+      <input type="text" id="nome" placeholder="Seu Nome" oninput="validarCampos()">
+      <input type="text" id="end" placeholder="Endereço de Entrega" oninput="validarCampos()">
+      
+      <select id="pgto" onchange="verificarPgto(this.value); validarCampos()">
         <option value="">Forma de Pagamento</option>
         <option value="Pix">Pix</option>
         <option value="Dinheiro">Dinheiro</option>
       </select>
+
       <div id="pergunta-troco">
         <select id="quer-troco" onchange="verificarValorTroco(this.value)">
           <option value="">Precisa de troco?</option>
@@ -332,16 +360,19 @@
           <option value="Sim">Sim</option>
         </select>
       </div>
+
       <div id="valor-troco">
         <input type="text" id="troco" placeholder="Troco para quanto?">
       </div>
+
+      <input type="text" id="insta" placeholder="@ do Instagram (opcional)">
+
       <button id="btn-final-zap" class="btn-verde-final" style="width:100%; padding:16px; font-size: 14px;" onclick="enviarZap()">ENVIAR PEDIDO NO WHATSAPP</button>
       <button onclick="fecharModal()" style="width:100%; background:none; border:none; color:#999; padding:15px; font-size: 13px;">Voltar ao cardápio</button>
     </div>
   </div>
 
   <script>
-    // URL DA SUA API DO GOOGLE SHEETS
     const API_URL = "https://script.google.com/macros/s/AKfycbxZC9qlWLxhouDT_2PPsaBKCPbyC5mi3iQOOzAJX_HgOjfWl8_oslF8rblonQq8O0dg-A/exec";
 
     let produtos = [];
@@ -350,7 +381,6 @@
     let valorProdutos = 0;
     const TAXA_ENTREGA = 2.00;
 
-    // BUSCA OS DADOS NA PLANILHA
     function carregarDados() {
       const script = document.createElement('script');
       script.src = `${API_URL}?callback=processarDados&t=${new Date().getTime()}`;
@@ -384,7 +414,7 @@
                         </div>
                         <div class="controles">
                             <button class="btn-qtd" onclick="mudar(${p.id}, -1)">-</button>
-                            <span id="qtd-${p.id}" style="font-weight:bold; color:white; min-width:15px; text-align:center">${qtdNoCarrinho}</span>
+                            <span id="qtd-${p.id}" class="qtd-numero">${qtdNoCarrinho}</span>
                             <button class="btn-qtd" id="btn-mais-${p.id}" onclick="mudar(${p.id}, 1)" ${desabilitarMais}>+</button>
                         </div>
                     </div>
@@ -425,7 +455,7 @@
         msg.innerText = "OFERTA ATIVADA! Leve +1 por apenas R$ 1,00 😱";
         prog = 75;
       } else {
-        msg.innerText = "OFERTA MÁXIMA ATIVADA: R$ 2,50 a unidade! 🎉";
+        msg.innerText = "OFERTA ATIVADA✅️: 4 por R$ 10,00! 🎉";
         prog = 100;
       }
       barra.style.width = prog + "%";
@@ -474,16 +504,53 @@
       resumo.innerHTML += `<div class="linha-resumo" style="font-size: 18px; font-weight: bold; margin-top: 10px; color: var(--marrom-cafe)"><span>TOTAL:</span><span>R$ ${(valorProdutos+entrega).toFixed(2).replace('.',',')}</span></div>`;
       
       document.getElementById('modal').style.display = 'flex';
+      validarCampos();
     }
 
-    function verificarPgto(v) { document.getElementById('pergunta-troco').style.display = (v === "Dinheiro") ? "block" : "none"; }
-    function verificarValorTroco(o) { document.getElementById('valor-troco').style.display = (o === "Sim") ? "block" : "none"; }
+    function validarCampos() {
+      const nome = document.getElementById('nome').value.trim();
+      const end = document.getElementById('end').value.trim();
+      const pgto = document.getElementById('pgto').value;
+      const inputInsta = document.getElementById('insta');
+
+      if (nome !== "" && end !== "" && pgto !== "") {
+        inputInsta.style.display = "block";
+      } else {
+        inputInsta.style.display = "none";
+      }
+    }
+
+    function verificarPgto(v) { 
+      const divPergunta = document.getElementById('pergunta-troco');
+      const divValor = document.getElementById('valor-troco');
+      
+      if (v === "Dinheiro") {
+        divPergunta.style.display = "block";
+      } else {
+        divPergunta.style.display = "none";
+        divValor.style.display = "none";
+        document.getElementById('quer-troco').value = "";
+        document.getElementById('troco').value = "";
+      }
+    }
+    
+    function verificarValorTroco(o) { 
+      const divValor = document.getElementById('valor-troco');
+      if (o === "Sim") {
+        divValor.style.display = "block";
+      } else {
+        divValor.style.display = "none";
+        document.getElementById('troco').value = "";
+      }
+    }
+
     function fecharModal() { document.getElementById('modal').style.display = 'none'; }
 
     async function enviarZap() {
       const nome = document.getElementById('nome').value;
       const end = document.getElementById('end').value;
       const pgto = document.getElementById('pgto').value;
+      const insta = document.getElementById('insta').value;
       
       if (!nome || !end || !pgto) return alert("Preencha os dados!");
 
@@ -491,14 +558,12 @@
       btn.innerText = "PROCESSANDO ESTOQUE...";
       btn.disabled = true;
 
-      // PREPARA A BAIXA NO ESTOQUE
       let itensPedido = [];
       produtos.forEach(p => {
         if (carrinho[p.id] > 0) itensPedido.push({ id: p.id, qtd: carrinho[p.id] });
       });
 
       try {
-        // ENVIAR BAIXA PARA A PLANILHA
         await fetch(API_URL, {
           method: 'POST',
           mode: 'no-cors',
@@ -506,28 +571,38 @@
           body: JSON.stringify(itensPedido)
         });
 
-        // MONTA A MENSAGEM DO WHATSAPP
         let entrega = totalQtd >= 8 ? 0 : TAXA_ENTREGA;
-        let txt = `*Novo Pedido - Trufas* 🍬\n\n👤 *Cliente:* ${nome}\n📍 *Endereço:* ${end}\n💳 *Pagamento:* ${pgto}`;
         
+        // --- MONTAGEM DA MENSAGEM ---
+        let txt = `*Novo Pedido - Trufas* 🍬\n\n`;
+        txt += `👤 *Cliente:* ${nome}\n`;
+        txt += `📍 *Endereço:* ${end}\n`;
+        txt += `💳 *Pagamento:* ${pgto}`;
+        
+        // Adiciona troco logo após o pagamento se for dinheiro
         if (pgto === "Dinheiro") {
           const querTroco = document.getElementById('quer-troco').value;
           const valorTroco = document.getElementById('troco').value;
           txt += (querTroco === "Sim" && valorTroco) ? ` (Troco para ${valorTroco})` : ` (Sem troco)`;
         }
         
+        // Instagram em linha separada
+        if (insta) {
+          txt += `\n📸 *Instagram:* ${insta}`;
+        }
+        
         txt += `\n\n*Pedido (SABORES):*\n`;
         produtos.forEach(p => { if (carrinho[p.id] > 0) txt += `• ${carrinho[p.id]}x ${p.nome}\n`; });
+        
         txt += `\n🚚 *Entrega:* ${entrega === 0 ? 'GRÁTIS' : 'R$ 2,00'}`;
         txt += `\n*Total Final: R$ ${(valorProdutos+entrega).toFixed(2).replace('.',',')}*`;
         
         window.open(`https://wa.me/5584999927420?text=${encodeURIComponent(txt)}`);
         
-        // RESET FINAL
         setTimeout(() => {
           carrinho = {};
           fecharModal();
-          carregarDados(); // Recarrega o estoque novo
+          carregarDados();
           atualizar();
           btn.innerText = "ENVIAR PEDIDO NO WHATSAPP";
           btn.disabled = false;
@@ -539,7 +614,6 @@
       }
     }
 
-    // INICIA O CARREGAMENTO
     carregarDados();
   </script>
 </body>
